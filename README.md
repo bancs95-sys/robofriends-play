@@ -18,6 +18,6 @@ If you are developing a production application, we recommend using TypeScript wi
 
 RoboFriends
 
-clone repository
-npm install
-npm run dev
+1. clone repository
+2. npm install
+3. npm run dev
