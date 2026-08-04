@@ -1,3 +1,5 @@
+import { AI_MODE_MINIMAX } from '../../constants';
+
 export const calculateWinner = (squares) => {
     const lines = [
         [0,1,2],[3,4,5],[6,7,8],
@@ -12,8 +14,12 @@ export const calculateWinner = (squares) => {
     return null;
 };
 
-export const findBestMove = (squares, robotSymbol) => {
-    const userSymbol = robotSymbol === 'X' ? 'O' : 'X';
+export const isBoardFull = (squares) => squares.every(sq => sq !== null);
+
+const getOpponentSymbol = (symbol) => symbol === 'X' ? 'O' : 'X';
+
+export const findBestMoveHeuristic = (squares, robotSymbol) => {
+    const userSymbol = getOpponentSymbol(robotSymbol);
     
     // Try to win
     for (let i = 0; i < 9; i++) {
@@ -55,4 +61,66 @@ export const findBestMove = (squares, robotSymbol) => {
     }
     
     return null;
+};
+
+const evaluateBoard = (squares, robotSymbol, userSymbol) => {
+    const winner = calculateWinner(squares);
+    if (winner === robotSymbol) return 10;
+    if (winner === userSymbol) return -10;
+    if (isBoardFull(squares)) return 0;
+    return null;
+};
+
+const minimax = (squares, isMaximizing, robotSymbol, userSymbol) => {
+    const score = evaluateBoard(squares, robotSymbol, userSymbol);
+    if (score !== null) return score;
+
+    if (isMaximizing) {
+        let bestScore = -Infinity;
+        for (let i = 0; i < 9; i++) {
+            if (!squares[i]) {
+                squares[i] = robotSymbol;
+                bestScore = Math.max(bestScore, minimax(squares, false, robotSymbol, userSymbol));
+                squares[i] = null;
+            }
+        }
+        return bestScore;
+    }
+
+    let bestScore = Infinity;
+    for (let i = 0; i < 9; i++) {
+        if (!squares[i]) {
+            squares[i] = userSymbol;
+            bestScore = Math.min(bestScore, minimax(squares, true, robotSymbol, userSymbol));
+            squares[i] = null;
+        }
+    }
+    return bestScore;
+};
+
+export const findBestMoveMinimax = (squares, robotSymbol) => {
+    const userSymbol = getOpponentSymbol(robotSymbol);
+    let bestMove = null;
+    let bestScore = -Infinity;
+
+    for (let i = 0; i < 9; i++) {
+        if (!squares[i]) {
+            const testSquares = squares.slice();
+            testSquares[i] = robotSymbol;
+            const score = minimax(testSquares, false, robotSymbol, userSymbol);
+            if (score > bestScore) {
+                bestScore = score;
+                bestMove = i;
+            }
+        }
+    }
+
+    return bestMove;
+};
+
+export const findBestMove = (squares, robotSymbol, aiMode) => {
+    if (aiMode === AI_MODE_MINIMAX) {
+        return findBestMoveMinimax(squares, robotSymbol);
+    }
+    return findBestMoveHeuristic(squares, robotSymbol);
 };
